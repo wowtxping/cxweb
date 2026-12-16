@@ -20,7 +20,9 @@
       link.href=route(language,page)+url.hash;
     });
   }
-  function apply(language){
+  const graph=document.querySelector('script[data-site-schema]');
+  const shared=JSON.parse(graph.textContent)['@graph'].slice(0,2);
+  function apply(language,facts={}){
     if(!languages.includes(language))language='en';
     const entry=data.variants[language];
     const target=route(language);
@@ -36,7 +38,8 @@
     for(const [name,value] of Object.entries({'twitter:title':entry.title,'twitter:description':entry.description,'twitter:image:alt':entry.imageAlt})){
       const element=document.querySelector('meta[name="'+name+'"]');if(element)element.content=value;
     }
-    const graph=document.querySelector('script[data-site-schema]');if(graph)graph.textContent=JSON.stringify(entry.schema);
+    const [page,...articles]=entry.nodes;
+    graph.textContent=JSON.stringify({'@context':'https://schema.org','@graph':[...shared,{...page,...facts},...articles]});
     updateLinks(language);
     if(changed)document.dispatchEvent(new CustomEvent('site:page-view'));
   }

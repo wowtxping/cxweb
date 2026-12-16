@@ -18,10 +18,26 @@ const siteTranslations={"Skip to content":{"en":"Skip to content","zh":"跳转�
   let current = 'en';
   const valid = value => allowed.has(value) ? value : 'en';
   const stored = () => valid(document.documentElement.dataset.pageLanguage || window.SitePrivacy?.getLanguage() || 'en');
+  const factoryCopy = {
+    fr:['LES USINES EN CHIFFRES','Nos capacités de production','Spring Snow Textile Co., Ltd. exploite deux usines de maille au Cambodge. Fondée en 2015, CHUN XUE dispose de 416 machines à tricoter et emploie 1 000 personnes pour une capacité annuelle de 4 millions de pièces. Ouverte en 2026, SSCA produit des articles de milieu et haut de gamme avec 100 machines à tricoter, 400 salariés et une capacité annuelle de 1 million de pièces.'],
+    de:['WERKSDATEN','Unsere Fertigung im Überblick','Spring Snow Textile Co., Ltd. betreibt zwei Strickwarenfabriken in Kambodscha. CHUN XUE wurde 2015 gegründet und verfügt über 416 Strickmaschinen, 1.000 Beschäftigte und eine Jahreskapazität von 4 Millionen Stück. SSCA wurde 2026 für das mittlere und gehobene Marktsegment eröffnet und hat 100 Strickmaschinen, 400 Beschäftigte und eine Jahreskapazität von 1 Million Stück.'],
+    es:['DATOS DE LAS FÁBRICAS','Nuestra capacidad de producción','Spring Snow Textile Co., Ltd. opera dos fábricas de prendas de punto en Camboya. CHUN XUE, fundada en 2015, cuenta con 416 máquinas de tejer, 1.000 empleados y capacidad para 4 millones de prendas al año. SSCA, inaugurada en 2026 para las gamas media y alta, dispone de 100 máquinas de tejer, 400 empleados y capacidad para 1 millón de prendas al año.'],
+    it:['DATI DEGLI STABILIMENTI','La nostra capacità produttiva','Spring Snow Textile Co., Ltd. gestisce due maglifici in Cambogia. CHUN XUE, fondata nel 2015, conta 416 macchine per maglieria, 1.000 dipendenti e una capacità annua di 4 milioni di capi. SSCA, aperta nel 2026 per la maglieria di fascia medio-alta, dispone di 100 macchine, 400 dipendenti e una capacità annua di 1 milione di capi.'],
+    pt:['DADOS DAS FÁBRICAS','Nossa capacidade de produção','A Spring Snow Textile Co., Ltd. opera duas fábricas de malhas no Camboja. Fundada em 2015, a CHUN XUE tem 416 máquinas de tricô, 1.000 funcionários e capacidade anual de 4 milhões de peças. Inaugurada em 2026 para produzir malhas de padrão médio e alto, a SSCA tem 100 máquinas de tricô, 400 funcionários e capacidade anual de 1 milhão de peças.'],
+    ja:['工場データ','生産体制の概要','Spring Snow Textile Co., Ltd. はカンボジアでニット工場を2か所運営しています。2015年設立のCHUN XUEは編み機416台、従業員1,000名、年間生産能力400万着です。2026年に開設したSSCAは中高級ニットを専門とし、編み機100台、従業員400名、年間生産能力100万着です。'],
+    ko:['공장 현황','생산 역량 한눈에 보기','Spring Snow Textile Co., Ltd.는 캄보디아에서 니트 공장 두 곳을 운영합니다. 2015년에 설립된 CHUN XUE는 편직기 416대와 직원 1,000명을 보유하며 연간 생산 능력은 400만 벌입니다. 2026년에 문을 연 중고급 니트 전문 공장 SSCA는 편직기 100대와 직원 400명을 보유하며 연간 생산 능력은 100만 벌입니다.'],
+    ar:['بيانات المصنعين','قدراتنا الإنتاجية','تدير شركة Spring Snow Textile Co., Ltd. مصنعين للملابس المحبوكة في كمبوديا. تأسس مصنع CHUN XUE عام 2015 ويضم 416 ماكينة حياكة و1,000 موظف، وتبلغ طاقته السنوية 4 ملايين قطعة. افتُتح مصنع SSCA عام 2026 للملابس المحبوكة المتوسطة والراقية، ويضم 100 ماكينة حياكة و400 موظف بطاقة سنوية تبلغ مليون قطعة.']
+  };
   function translate(source, code=current, chinese) {
     code = valid(code);
     if (code === 'en') return source;
     if (code === 'zh' && chinese !== undefined) return chinese;
+    if (factoryCopy[code]) {
+      const [label,heading,summary]=factoryCopy[code];
+      if (source==='FACTORY FACTS') return label;
+      if (source==='A clear view of our manufacturing.') return heading;
+      if (source.startsWith('Spring Snow Textile Co., Ltd. operates two knitwear factories in Cambodia.')) return summary;
+    }
     const key = Object.hasOwn(siteTranslations, source) ? source : lookup.get(source.toLowerCase());
     if (key) {
       let result = siteTranslations[key][code] || source;

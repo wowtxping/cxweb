@@ -87,12 +87,22 @@ function renderImages() {
     };
     const alt = (photoAlt[key] ? T(photoAlt[key][1], photoAlt[key][0]) : '')
       || T('Knitwear production image', '针织服装生产图片');
+    const caption = slot.closest('.sample')?.querySelector('.sample-info h4');
+    if (caption) caption.textContent = alt;
     if (existing && existing.getAttribute('src') === src) {
       existing.alt = alt;
       return;
     }
-    existing?.remove();
-    slot.classList.remove('has-image');
+    const crossfade = existing?.naturalWidth && slot.matches('.process-image')
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (crossfade) {
+      slot.querySelector('.outgoing')?.remove();
+      existing.className = 'outgoing';
+      existing.alt = '';
+    } else {
+      existing?.remove();
+    }
+    if (!slot.querySelector('.outgoing')) slot.classList.remove('has-image');
     if (!src) return;
     const img = new Image();
     img.className = 'slot-photo';
@@ -108,10 +118,21 @@ function renderImages() {
       img.sizes = '(max-width: 620px) calc(100vw - 40px), (max-width: 900px) calc(100vw - 72px), 54vw';
     }
     let retried = false;
-    const loaded = () => { if (img.naturalWidth > 0 && slot.contains(img)) slot.classList.add('has-image'); };
+    const loaded = () => {
+      if (!img.naturalWidth || !img.matches('.slot-photo') || !slot.contains(img)) return;
+      slot.classList.add('has-image');
+      const old = slot.querySelector('.outgoing');
+      if (old && !old.dataset.fading) {
+        old.dataset.fading = 'true';
+        const fade = old.animate([{opacity:1},{opacity:0}], {duration:350, easing:'ease-out'});
+        fade.onfinish = fade.oncancel = () => old.remove();
+      }
+    };
     img.onload = loaded;
     img.onerror = () => {
-      if (!retried && slot.contains(img)) {
+      if (!slot.contains(img)) return;
+      if (retried) { slot.querySelector('.outgoing')?.remove(); return; }
+      if (!retried) {
         retried = true;
         img.removeAttribute('srcset');
         img.src = `${src}${src.includes('?') ? '&' : '?'}retry=1`;
@@ -152,6 +173,25 @@ function renderCollection() {
     });
 }
 
+// Use the same translated data for the static export and language changes.
+function pageFacts() {
+  const summary = document.querySelector('#factory-faq p');
+  if (summary) return {abstract:summary.textContent.trim()};
+  const entries = document.getElementById('process-tabs')
+    ? processes.map(([id,zh,en,zhText,enText])=>({
+        name:T(en,zh),description:T(enText,zhText),image:imageAssets['process-'+id]
+      }))
+    : [...document.querySelectorAll('.sample-image img')].map(img=>({
+        name:img.alt,image:img.getAttribute('src')
+      }));
+  if (!entries.length) return {};
+  const origin = document.querySelector('link[rel="canonical"]')?.href || location.href;
+  return {mainEntity:{'@type':'ItemList',numberOfItems:entries.length,
+    itemListElement:entries.map((entry,i)=>({
+      '@type':'ListItem',position:i+1,...entry,image:new URL(entry.image,origin).href
+    }))}};
+}
+
 function renderProcess(focus = false) {
   if (!document.getElementById("process-tabs")) { renderImages(); return; }
   const p = processes[selectedProcess];
@@ -189,7 +229,7 @@ function applyLanguage() {
     document.documentElement.removeAttribute('data-language-pending');
   }
   renderProcess();
-  window.SiteSEO?.apply(language);
+  window.SiteSEO?.apply(language, pageFacts());
 }
 window.SiteI18n?.initPicker(code => {
   language = code;
